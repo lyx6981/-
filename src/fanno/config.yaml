@@ -1,0 +1,38 @@
+# ========================
+# Low-cost dry run config
+# Target: < 1 hour
+# ========================
+
+inference:
+  model_name_or_path: deepseek-chat
+  backend: deepseek-chat
+  api_key: YPUR_API_KEY
+  tensor_parallel_size: 1
+  seed: 66  #42
+  temperature: 0.8
+  top_p: 0.9
+  max_tokens: 4096              # 明显降本
+  gpu_memory_utilization: 0.8
+
+pipeline:
+  seed_gen_strategy: tagging
+  ins_aug_strategy: ucb
+  instruction_quality_strategy: combined
+  response_strategy: basic
+  think_diff_strategy: random 
+  # 新增以下3个参数
+  seed_num: 1          # 重复几轮tag搭配（种子数据合成阶段）
+  aug_window_num: 50     # 每个窗口增强指令个数
+  window_count: 4 #120       # 增强窗口个数
+  limit_size: 40000       # 总数据量上限
+
+files:
+  output_dir: /data1/lyxin/outputs_gpt
+  run_name: benchmark
+
+evaluator:
+  words_num: 4
+  batch_size: 8                # 降低 embedding 显存
+  enable_llm_filter: True      # 关掉，省时省钱
+  # device: cpu  # 改为另一块有足够显存的GPU编号
+
